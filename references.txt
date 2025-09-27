@@ -1,0 +1,61 @@
+const express=require('express');
+const cors=require('cors')
+//s1-import the package
+const mongoose=require('mongoose');
+const app=express();
+const port=3000
+ //middlewares
+app.use(cors());
+app.use(express.json())
+
+//s2-establish a connection      ---->connection string
+async function connection(){
+  await mongoose.connect('mongodb://localhost:27017/a5dbecommerce')
+}
+
+//s3--create a schema
+let  productschema=new mongoose.Schema({
+  name:{type:String,required:true},
+  price:{type:Number,required:true},
+  qty:{type:Number,required:true},
+  image:{type:String,required:true}
+})
+
+//s4-- create a model
+let productmodel=mongoose.model('products',productschema)
+
+//api-1----->status check
+app.get('/',function(req,res){
+    res.send('server is active')
+})  
+
+//api-2 -----> store products in a database
+
+app.post('/products',async function(req,res){
+try {
+  const {name,price,image,qty}=req.body
+ let products= await productmodel.create({name,price,image,qty})
+ res.status(201).json({
+  message:"product added Succesfully📱"
+ })
+} catch (error) {
+  res.json({
+    message:error.message
+  })
+}
+})
+
+//api-3   -----> fetch all products
+
+
+
+
+
+
+
+app.listen(port,async function(){
+    console.log(`the server  is running on ${port}`)
+   await connection();
+   console.log('DB IS CONNECTED')
+
+})
